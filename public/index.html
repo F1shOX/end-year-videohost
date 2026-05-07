@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ґалина — Відеоплатформа</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="shortcut icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">Ґалина<em>.</em></a>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Пошук відео...">
+  </div>
+  <div class="nav-right">
+    <div id="navGuest" style="display:flex;gap:8px">
+      <button class="btn btn-ghost" onclick="openAuth('login')">Увійти</button>
+      <button class="btn btn-primary" onclick="openAuth('register')">Реєстрація</button>
+    </div>
+    <div id="navUser" style="display:none;align-items:center;gap:10px">
+      <button class="btn btn-primary" id="navUploadBtn" style="display:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#09090f" stroke-width="3"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Завантажити
+      </button>
+      <div class="dropdown">
+        <div class="nav-user" id="navUserBtn">
+          <div class="nav-avatar" id="navAvatar"></div>
+          <span class="nav-username" id="navUsername"></span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="dropdown-menu" id="userDropdown">
+          <button class="dd-item" onclick="openProfile()">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Мій профіль
+          </button>
+          <button class="dd-item" onclick="showMyVideos()">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            Мої відео
+          </button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="themeToggleBtn" onclick="toggleTheme()">
+            <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <span id="themeLabel">Світла тема</span>
+          </button>
+          <div class="dd-sep"></div>
+          <button class="dd-item red" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Вийти
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- APP -->
+<div class="app">
+  <aside id="sidebar">
+    <div class="sidebar-label">Навігація</div>
+    <button class="sidebar-btn active" onclick="sidebarFilter(this,'all')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Всі відео <span class="sidebar-count" id="sbAll">0</span>
+    </button>
+    <button class="sidebar-btn" onclick="sidebarFilter(this,'recent')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Останні
+    </button>
+    <button class="sidebar-btn" id="sbMyBtn" style="display:none" onclick="showMyVideos()">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Мої відео
+    </button>
+    <div class="sidebar-label" style="margin-top:.5rem">Теги</div>
+    <div id="sidebarTags"></div>
+  </aside>
+
+  <main>
+    <!-- UPLOAD PANEL -->
+    <div class="upload-panel" id="uploadPanel">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="video/mp4,video/webm,video/quicktime,video/x-matroska,.mp4,.webm,.mov,.mkv,.avi">
+        <div class="dz-icon">🎞️</div>
+        <div class="dz-t">Перетягни відео або натисни для вибору</div>
+        <div class="dz-s">MP4 · WebM · MOV · MKV · AVI</div>
+      </div>
+      <div class="upload-meta" id="uploadMeta">
+        <div class="selected-file">
+          <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          <span class="fname" id="fname"></span>
+          <span class="fsize" id="fsize"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Назва *</label>
+            <input type="text" id="fTitle" placeholder="Введи назву відео...">
+          </div>
+          <div class="form-group">
+            <label>Категорія</label>
+            <select id="fTag">
+              <option value="інше">інше</option>
+              <option value="влог">влог</option>
+              <option value="туторіал">туторіал</option>
+              <option value="музика">музика</option>
+              <option value="ігри">ігри</option>
+              <option value="кіно">кіно</option>
+              <option value="спорт">спорт</option>
+              <option value="технології">технології</option>
+              <option value="юмор">юмор</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Свій тег</label>
+            <input type="text" id="fCustomTag" placeholder="або введи свій...">
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Опис</label>
+            <textarea id="fDesc" placeholder="Додати опис..."></textarea>
+          </div>
+        </div>
+        <div class="progress-row" id="progressRow">
+          <div class="progress-label"><span id="progressStatus">Завантаження...</span><span id="progressPct">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="upload-actions">
+          <button class="btn btn-primary" id="publishBtn" style="padding:10px 24px;font-size:14px">✦ Опублікувати</button>
+          <button class="btn btn-ghost" onclick="closeUpload()">Скасувати</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters-bar" id="filtersBar">
+      <button class="filter-chip on" data-tag="all">Всі відео</button>
+      <div class="view-toggle">
+        <button class="view-btn on" id="gridViewBtn">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="view-btn" id="listViewBtn">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="section-hd">
+      <h2 id="sectionTitle">Всі відео</h2>
+      <span class="count" id="sectionCount"></span>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+  </main>
+</div>
+
+<!-- VIDEO PLAYER MODAL -->
+<div class="overlay" id="playerOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-header-title" id="modalHeaderTitle"></span>
+      <button class="close-btn" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <!-- LEFT: video + info -->
+      <div class="modal-left">
+        <div class="video-wrapper"><video id="playerVideo" controls preload="metadata"></video></div>
+        <div class="modal-info">
+          <div class="modal-title" id="modalTitle"></div>
+          <div class="modal-author" id="modalAuthor"></div>
+          <div class="modal-tags" id="modalTags"></div>
+          <div class="modal-stats" id="modalStats"></div>
+          <div class="modal-desc-text" id="modalDesc"></div>
+        </div>
+      </div>
+      <!-- RIGHT: likes + comments -->
+      <div class="modal-right">
+        <div class="modal-right-inner">
+          <div class="modal-actions">
+            <button class="like-btn" id="likeBtn" onclick="toggleLike()">
+              <svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+              <span id="likeCount">0</span>
+            </button>
+            <button class="dislike-btn" id="dislikeBtn" onclick="toggleDislike()">
+              <svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+              <span id="dislikeCount">0</span>
+            </button>
+          </div>
+          <div class="comments-section">
+            <div class="comments-title">Коментарі <span class="ccount" id="commentsCount"></span></div>
+            <div id="commentFormWrap"></div>
+            <div class="comment-list" id="commentList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authOverlay">
+  <div class="auth-modal">
+    <div class="auth-close-wrap">
+      <button class="close-btn" onclick="closeAuth()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="auth-logo">Ґалина<em>.</em></div>
+    <div class="auth-sub" id="authSub"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Увійти</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Реєстрація</button>
+    </div>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-form" id="loginForm">
+      <div class="form-group"><label>Логін</label><input type="text" id="loginUsername" placeholder="твій_логін" autocomplete="username"></div>
+      <div class="form-group"><label>Пароль</label><input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn-auth" onclick="doLogin()">Увійти</button>
+    </div>
+    <div class="auth-form" id="registerForm" style="display:none">
+      <div class="form-group"><label>Ім'я (відображається)</label><input type="text" id="regDisplayName" placeholder="Як тебе звати?"></div>
+      <div class="form-group"><label>Логин</label><input type="text" id="regUsername" placeholder="тільки латиниця та цифри" autocomplete="username"></div>
+      <div class="form-group"><label>Пароль</label><input type="password" id="regPassword" placeholder="мінімум 6 символів" autocomplete="new-password"></div>
+      <button class="btn-auth" onclick="doRegister()">Створити акаунт</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="overlay" id="profileOverlay">
+  <div class="profile-modal">
+    <div class="profile-header">
+      <button class="close-btn profile-close-wrap" onclick="closeProfile()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profileAvatar"></div>
+        <label class="avatar-edit" title="Сменить фото">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <input type="file" class="avatar-input" id="avatarInput" accept="image/*">
+        </label>
+      </div>
+      <div class="profile-name" id="profileName"></div>
+      <div class="profile-username" id="profileUsername"></div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-stats">
+        <div class="pstat"><div class="pstat-val" id="pstatVideos">0</div><div class="pstat-label">Видео</div></div>
+        <div class="pstat"><div class="pstat-val" id="pstatViews">0</div><div class="pstat-label">Переглядів</div></div>
+        <div class="pstat"><div class="pstat-val" id="pstatDays">0</div><div class="pstat-label">Днів на Ґалині</div></div>
+      </div>
+      <div class="profile-edit-form">
+        <div class="form-group"><label>Відображуване ім'я</label><input type="text" id="profileDisplayName" placeholder="Твоє ім'я"></div>
+        <div class="form-group"><label>Про себе</label><textarea id="profileBio" placeholder="Розкажи про себе..." style="min-height:80px"></textarea></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="saveProfile()">Зберегти</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- JS modules (порядок важливий) -->
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/videos.js"></script>
+<script src="js/comments.js"></script>
+<script src="js/upload.js"></script>
+
+</body>
+</html>
